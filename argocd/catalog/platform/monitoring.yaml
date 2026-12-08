@@ -3,7 +3,7 @@ releaseName: monitoring
 namespace: observability
 chartRepo: https://prometheus-community.github.io/helm-charts
 chart: kube-prometheus-stack
-chartVersion: 92.22.0
+chartVersion: 94.5.0
 serverSideApply: "true"
 authentik:
   name: Grafana

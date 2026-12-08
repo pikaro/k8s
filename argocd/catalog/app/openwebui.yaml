@@ -1,6 +1,6 @@
 name: openwebui
 chartRepo: https://helm.openwebui.com/
-chartVersion: 18.0.0
+chartVersion: 18.5.0
 chart: open-webui
 extraHelmSources:
   - path: helm/volsync-restic-consumer

@@ -3,5 +3,5 @@ releaseName: authentik
 namespace: authentik
 chartRepo: https://charts.goauthentik.io
 chart: authentik
-chartVersion: 2026.8.5
+chartVersion: 2026.11.0
 requirementsPath: services/base/authentik/requirements

@@ -84,21 +84,6 @@ ingress:
 # TODO: Centralized memcached
 memcached:
   bundled: true
-  image:
-    # The bundled chart still needs the archived Bitnami repository.
-    repository: bitnamilegacy/memcached
-
-  global:
-    containerSecurityContext:
-      enabled: true
-      allowPrivilegeEscalation: false
-      capabilities:
-        drop:
-          - "ALL"
-      seccompProfile:
-        type: "RuntimeDefault"
-      readOnlyRootFilesystem: true
-      runAsNonRoot: true
 
 strategy:
   type: "Recreate"
