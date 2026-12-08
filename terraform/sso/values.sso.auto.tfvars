@@ -23,7 +23,7 @@ users = {
   work = {
     name   = "David Reis"
     email  = "work@d-reis.com"
-    groups = ["vaultwarden-users"]
+    groups = ["openproject-users"]
   }
 
   agent = {
@@ -41,6 +41,7 @@ groups = {
   global-users  = {}
 
   personal-mcp-users = {}
+  openproject-users  = {}
 }
 
 custom_group_properties = {
