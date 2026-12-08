@@ -116,7 +116,9 @@ resource "aws_cloudfront_distribution" "oidc" {
   is_ipv6_enabled = true
   comment         = "Kubernetes service account issuer"
   aliases         = [local.oidc_issuer_host]
-  price_class     = "PriceClass_100"
+
+  # Flat-rate pricing plans reject restricted price classes
+  price_class = "PriceClass_All"
 
   origin {
     origin_id                = "oidc"
@@ -145,10 +147,43 @@ resource "aws_cloudfront_distribution" "oidc" {
     minimum_protocol_version = "TLSv1.2_2021"
   }
 
-  lifecycle {
-    # The flat-rate pricing plan, subscribed in the console, attaches a web ACL that cannot be removed while subscribed
-    ignore_changes = [web_acl_id]
+  web_acl_id = aws_wafv2_web_acl.oidc.arn
+}
+
+# Required by the flat-rate pricing plan
+resource "aws_wafv2_web_acl" "oidc" {
+  provider = aws.us_east_1
+
+  name  = aws_s3_bucket.oidc.bucket
+  scope = "CLOUDFRONT"
+
+  default_action {
+    allow {}
   }
+
+  visibility_config {
+    cloudwatch_metrics_enabled = false
+    metric_name                = aws_s3_bucket.oidc.bucket
+    sampled_requests_enabled   = false
+  }
+}
+
+import {
+  to = aws_pricingplanmanager_subscription.oidc
+  id = "arn:aws:pricingplanmanager::891152304175:subscription:sub_3NC97WEIXL0GDadVydM8xqM9TYr"
+}
+
+# Free tier has no overage charges, which caps the cost of request floods against the public issuer
+resource "aws_pricingplanmanager_subscription" "oidc" {
+  provider = aws.us_east_1
+
+  plan_family = "CloudFront"
+  plan_tier   = "FREE"
+
+  resource_arns = [
+    aws_cloudfront_distribution.oidc.arn,
+    aws_wafv2_web_acl.oidc.arn,
+  ]
 }
 
 resource "aws_route53_record" "oidc" {

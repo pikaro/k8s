@@ -287,9 +287,6 @@ is deployed.
 - Run `tofu -chdir=terraform/aws apply`. It publishes the discovery document
     and JWKS from S3 through CloudFront at `https://oidc.k8s.d-reis.com`, so
     AWS can verify service account tokens without reaching the cluster.
-- In the CloudFront console, subscribe the `oidc.k8s.d-reis.com` distribution
-    to the Free flat-rate pricing plan. The plan has no overage charges, which
-    caps the cost of request floods against the public endpoint.
 - Verify the issuer endpoints under `https://oidc.k8s.d-reis.com`.
 - Revert the temporary bootstrapping credential values and sync external-dns and
     cert-manager. After they work with roles, set `enable_iam_users = false`,
