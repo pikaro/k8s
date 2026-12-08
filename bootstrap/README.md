@@ -281,9 +281,16 @@ is deployed.
 - In `bootstrap/talos`, run `./patch.sh oidc` to generate the OIDC issuer config
     patch.
 - Refresh the public JWKS document:
-    `kubectl get --raw /openid/v1/jwks > services/platform/oidc/jwks.json`
-- Verify the issuer endpoints under `https://oidc.k8s.d-reis.com`, then run
-    `tofu -chdir=terraform apply`.
+    `kubectl get --raw /openid/v1/jwks > terraform/aws/oidc/jwks.json`
+    Repeat this and the apply below whenever the service account signing key
+    changes.
+- Run `tofu -chdir=terraform/aws apply`. It publishes the discovery document
+    and JWKS from S3 through CloudFront at `https://oidc.k8s.d-reis.com`, so
+    AWS can verify service account tokens without reaching the cluster.
+- In the CloudFront console, subscribe the `oidc.k8s.d-reis.com` distribution
+    to the Free flat-rate pricing plan. The plan has no overage charges, which
+    caps the cost of request floods against the public endpoint.
+- Verify the issuer endpoints under `https://oidc.k8s.d-reis.com`.
 - Revert the temporary bootstrapping credential values and sync external-dns and
     cert-manager. After they work with roles, set `enable_iam_users = false`,
     run `tofu -chdir=terraform apply`, and delete the `external-dns` and

@@ -31,8 +31,6 @@ spec:
     - server: https://kubernetes.default.svc
       namespace: observability
     - server: https://kubernetes.default.svc
-      namespace: oidc
-    - server: https://kubernetes.default.svc
       namespace: openebs
     - server: https://kubernetes.default.svc
       namespace: traefik

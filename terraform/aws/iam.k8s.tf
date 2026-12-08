@@ -1,5 +1,5 @@
 resource "aws_iam_openid_connect_provider" "k8s" {
-  url = "https://oidc.k8s.d-reis.com"
+  url = local.oidc_issuer_url
 
   client_id_list = ["sts.amazonaws.com"]
 
