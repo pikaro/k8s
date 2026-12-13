@@ -28,7 +28,7 @@ users = {
 
   agent = {
     name  = "LLM Agent"
-    email = "agent@d-reis.cm"
+    email = "agent@d-reis.com"
   }
 }
 
