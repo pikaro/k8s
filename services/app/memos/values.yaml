@@ -55,17 +55,24 @@ config:
                   accessKeySecret: ${env:AWS_SECRET_ACCESS_KEY}
                   usePathStyle: true
             defaultStorageId: garage
-      # SSO sign-in always creates regular users, so admins are declared here
-      # Usernames are the Authentik usernames from terraform/sso
+      # SSO sign-in alone creates regular users with generated usernames
+      # Declared users keep their Authentik username from terraform/sso
       users:
         - name: users/pikaro
           username: pikaro
           role: ADMIN
+        - name: users/work
+          username: work
+          role: ADMIN
       linkedIdentities:
         - name: users/pikaro/linkedIdentities/authentik
           externalUid: pikaro
+        - name: users/work/linkedIdentities/authentik
+          externalUid: work
       lifecycle:
         - resource: users/pikaro
+          preventDestroy: true
+        - resource: users/work
           preventDestroy: true
 
 # Written by terraform/object-store

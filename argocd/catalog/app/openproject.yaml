@@ -13,7 +13,6 @@ authentik:
   name: OpenProject
   group: Apps
   url: https://proj.d-reis.com
-  agentGroup: openproject-users
   directoryGroups:
     - openproject-admins
     - openproject-users

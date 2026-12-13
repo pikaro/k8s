@@ -9,26 +9,50 @@ certificate = {
 
 users = {
   root = {
-    name   = "Root User"
-    email  = "root@d-reis.com"
-    groups = ["superusers", "global-admins"]
+    name  = "Root User"
+    email = "root@d-reis.com"
+    groups = [
+      "superusers",
+      "global-admins",
+    ]
   }
 
   pikaro = {
-    name   = "David Reis"
-    email  = "post@d-reis.com"
-    groups = ["global-users", "personal-mcp-users"]
+    name  = "David Reis"
+    email = "post@d-reis.com"
+    groups = [
+      "global-users",
+      "personal-mcp-users",
+    ]
   }
 
   work = {
-    name   = "David Reis"
-    email  = "work@d-reis.com"
-    groups = ["openproject-users"]
+    name  = "David Reis"
+    email = "work@d-reis.com"
+    groups = [
+      "openproject-users",
+      "memos-users",
+    ]
   }
 
-  agent = {
-    name  = "LLM Agent"
-    email = "agent@d-reis.com"
+  agent-personal = {
+    name  = "Agent Personal"
+    email = "agent-personal@d-reis.com"
+    path  = "agents"
+    groups = [
+      "memos-users",
+      "openproject-users",
+    ]
+  }
+
+  agent-work = {
+    name  = "Agent Work"
+    email = "agent-work@d-reis.com"
+    path  = "agents"
+    groups = [
+      "memos-users",
+      "openproject-users",
+    ]
   }
 }
 
