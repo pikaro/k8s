@@ -21,6 +21,8 @@ spec:
     - server: https://kubernetes.default.svc
       namespace: mcp-personal
     - server: https://kubernetes.default.svc
+      namespace: memos
+    - server: https://kubernetes.default.svc
       namespace: nemo-asr
     - server: https://kubernetes.default.svc
       namespace: openproject

@@ -1,0 +1,19 @@
+name: memos
+sourceType: helmGit
+chartRepo: https://github.com/usememos/helm.git
+chartPath: charts/memos
+# The chart is published without releases or tags
+chartVersion: d3ecb9998ebff1ed01797ddb03521c0896b3664d
+requirementsPath: services/app/memos/requirements
+objectStore:
+  buckets:
+    - attachments
+authentik:
+  name: Memos
+  group: Apps
+  url: https://memos.d-reis.com
+  directoryGroups:
+    - memos-users
+  oidc:
+    redirectUris:
+      - https://memos.d-reis.com/auth/callback

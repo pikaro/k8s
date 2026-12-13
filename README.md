@@ -23,6 +23,7 @@ This repo is the GitOps and OpenTofu source for the Thule Kubernetes cluster.
    tofu -chdir=terraform/aws apply
    tofu -chdir=terraform/sso apply
    tofu -chdir=terraform/push apply
+   tofu -chdir=terraform/object-store apply
    ```
 
    `terraform/aws` also owns the shared VolSync Restic repository password in
@@ -43,6 +44,28 @@ This repo is the GitOps and OpenTofu source for the Thule Kubernetes cluster.
    destination config, and the mobile client Secret. The push and Apprise
    Deployments stay in Kubernetes/GitOps; OpenTofu only writes the generated
    Secret inputs they consume.
+
+   `terraform/object-store` owns the buckets, access keys and bucket
+   permissions in Garage. An app requests buckets in its catalog entry:
+
+   ```yaml
+   objectStore:
+     buckets:
+       - attachments
+   ```
+
+   Each bucket is named `<app>-<bucket>`. The app receives a
+   `<app>-object-store` Secret in its namespace. The Secret holds
+   `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`,
+   `AWS_ENDPOINT_URL` and one `BUCKET_<NAME>` entry per bucket. The app's key
+   can read and write only its own buckets. The Garage admin API is not
+   exposed, so apply the module through a port-forward after the `garage`
+   Application and the consuming app's namespace exist:
+
+   ```sh
+   kubectl -n garage port-forward statefulset/garage 3903:3903 &
+   tofu -chdir=terraform/object-store apply
+   ```
 
 4. Sync ArgoCD apps. For observability notifications, sync or resync:
 

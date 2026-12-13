@@ -89,8 +89,16 @@ spec:
             releaseName: {{ $releaseName }}
             valueFiles:
               - $values/{{ $valuesFile }}
+        {{- else if eq $sourceType "helmGit" }}
+        - repoURL: {{ .chartRepo }}
+          path: {{ .chartPath }}
+          targetRevision: {{ .chartVersion }}
+          helm:
+            releaseName: {{ $releaseName }}
+            valueFiles:
+              - $values/{{ $valuesFile }}
         {{- end }}
-        {{- if or (eq $sourceType "helm") (eq $sourceType "helmLocal") $extraHelmSources }}
+        {{- if or (eq $sourceType "helm") (eq $sourceType "helmLocal") (eq $sourceType "helmGit") $extraHelmSources }}
         - repoURL: https://github.com/pikaro/k8s.git
           targetRevision: main
           ref: values

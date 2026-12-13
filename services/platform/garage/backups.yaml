@@ -1,0 +1,15 @@
+namespace: garage
+
+objectStore:
+  resticSecretName: volsync-restic-garage
+
+restic:
+  repositoryPrefix: garage
+
+backups:
+  - name: garage-meta
+    sourcePVC: meta-garage-0
+    schedule: "15 4 * * *"
+  - name: garage-data
+    sourcePVC: data-garage-0
+    schedule: "25 4 * * *"

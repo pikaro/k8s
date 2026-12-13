@@ -1,0 +1,10 @@
+name: garage
+sourceType: helmGit
+chartRepo: https://git.deuxfleurs.fr/Deuxfleurs/garage.git
+chartPath: script/helm/garage
+chartVersion: v2.6.0
+requirementsPath: services/platform/garage/requirements
+extraHelmSources:
+  - path: helm/volsync-restic-consumer
+    releaseName: garage-backups
+    valuesFile: services/platform/garage/backups.yaml

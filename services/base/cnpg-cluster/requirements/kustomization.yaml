@@ -4,5 +4,6 @@ kind: Kustomization
 resources:
   - s3-auth.yaml
   - habitsync.yaml
+  - memos.yaml
   - openproject.yaml
   - openwebui.yaml

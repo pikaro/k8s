@@ -1,0 +1,59 @@
+image:
+  # Multi-arch image; the chart defaults to the amd64-only one
+  repository: dxflrs/garage
+
+garage:
+  # Creates the cluster layout on first start
+  singleNode: true
+  existingRpcSecret: garage-rpc-secret
+  # garage.toml has no Kubernetes discovery, so Garage needs no CRD access
+  noClusterRole: true
+  garageTomlString: |
+    metadata_dir = "/mnt/meta"
+    data_dir = "/mnt/data"
+
+    db_engine = "lmdb"
+    metadata_auto_snapshot_interval = "6h"
+
+    replication_factor = 1
+    consistency_mode = "consistent"
+    compression_level = 1
+
+    rpc_bind_addr = "[::]:3901"
+    # Substituted by the chart's init container from existingRpcSecret
+    rpc_secret = "__RPC_SECRET_REPLACE__"
+
+    [s3_api]
+    s3_region = "garage"
+    api_bind_addr = "[::]:3900"
+
+    [admin]
+    api_bind_addr = "[::]:3903"
+
+environment:
+  - name: GARAGE_ADMIN_TOKEN
+    valueFrom:
+      secretKeyRef:
+        name: garage-admin-token
+        key: token
+
+persistence:
+  meta:
+    storageClass: zfs
+    size: 1Gi
+  data:
+    storageClass: zfs
+    size: 20Gi
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: admin
+  periodSeconds: 10
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 128Mi
+  limits:
+    memory: 1Gi

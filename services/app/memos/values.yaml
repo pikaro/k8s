@@ -1,0 +1,131 @@
+image:
+  tag: 26.11.3
+
+instanceUrl: https://memos.d-reis.com
+
+database:
+  driver: postgres
+  existingSecret:
+    name: memos-database
+    key: dsn
+
+# Attachments are stored in the object store
+persistence:
+  enabled: false
+
+config:
+  files:
+    instance.json:
+      identityProviders:
+        - name: identity-providers/authentik
+          type: OAUTH2
+          title: Authentik
+          config:
+            oauth2Config:
+              clientId: ${env:OIDC_CLIENT_ID}
+              clientSecret: ${env:OIDC_CLIENT_SECRET}
+              authUrl: ${env:OIDC_AUTH_URL}
+              tokenUrl: ${env:OIDC_TOKEN_URL}
+              userInfoUrl: ${env:OIDC_USERINFO_URL}
+              scopes: [openid, profile, email]
+              # Authentik usernames are set by terraform/sso
+              fieldMapping:
+                identifier: preferred_username
+                displayName: name
+                email: email
+      instanceSettings:
+        - name: instance/settings/ACCESS
+          accessSetting:
+            accessMode: INSTANCE_ACCESS_MODE_PRIVATE
+        - name: instance/settings/GENERAL
+          generalSetting:
+            disallowPasswordAuth: true
+            disallowUserRegistration: false
+        - name: instance/settings/STORAGE
+          storageSetting:
+            storages:
+              - id: garage
+                name: Garage
+                type: S3
+                s3Config:
+                  endpoint: ${env:AWS_ENDPOINT_URL}
+                  region: ${env:AWS_REGION}
+                  bucket: ${env:BUCKET_ATTACHMENTS}
+                  accessKeyId: ${env:AWS_ACCESS_KEY_ID}
+                  accessKeySecret: ${env:AWS_SECRET_ACCESS_KEY}
+                  usePathStyle: true
+            defaultStorageId: garage
+      # SSO sign-in always creates regular users, so admins are declared here
+      # Usernames are the Authentik usernames from terraform/sso
+      users:
+        - name: users/pikaro
+          username: pikaro
+          role: ADMIN
+      linkedIdentities:
+        - name: users/pikaro/linkedIdentities/authentik
+          externalUid: pikaro
+      lifecycle:
+        - resource: users/pikaro
+          preventDestroy: true
+
+# Written by terraform/object-store
+extraEnvFrom:
+  - secretRef:
+      name: memos-object-store
+
+extraEnv:
+  - name: OIDC_CLIENT_ID
+    valueFrom:
+      secretKeyRef:
+        name: memos-sso
+        key: client_id
+  - name: OIDC_CLIENT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: memos-sso
+        key: client_secret
+  - name: OIDC_AUTH_URL
+    valueFrom:
+      secretKeyRef:
+        name: memos-sso
+        key: auth_url
+  - name: OIDC_TOKEN_URL
+    valueFrom:
+      secretKeyRef:
+        name: memos-sso
+        key: token_url
+  - name: OIDC_USERINFO_URL
+    valueFrom:
+      secretKeyRef:
+        name: memos-sso
+        key: api_url
+
+extraVolumes:
+  - name: postgres-ca
+    secret:
+      secretName: memos-database
+      items:
+        - key: ca.crt
+          path: ca.crt
+extraVolumeMounts:
+  - name: postgres-ca
+    mountPath: /postgres-ca
+    readOnly: true
+
+ingress:
+  enabled: true
+  className: traefik
+  annotations:
+    external-dns.alpha.kubernetes.io/hostname: memos.d-reis.com
+    external-dns.alpha.kubernetes.io/target: thule.d-reis.com
+    cert-manager.io/cluster-issuer: letsencrypt
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+  hosts:
+    - host: memos.d-reis.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: memos-tls
+      hosts:
+        - memos.d-reis.com
